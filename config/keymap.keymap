@@ -126,7 +126,7 @@
         Default {
             bindings = <
   &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &hm LCTRL Q  &kp W  &kp E  &kp R  &kp T  &kp Y  &kp U  &kp I  &kp O  &hm LCTRL P  &none
+  &none  &hq F20 Q  &kp W  &kp E  &kp R  &kp T  &kp Y  &kp U  &kp I  &kp O  &hm LCTRL P  &none
   &none  &mt_exit_AML_on_tap LSHIFT A  &kp S  &kp D  &kp F  &kp G  &none  &none  &kp H  &kp J  &kp K  &kp L  &mt_exit_AML_on_tap LEFT_SHIFT ENTER  &none
   &none  &kp Z  &hm LWIN X  &hm LALT C  &kp V  &kp B  &none  &none  &kp N  &kp M  &hm LEFT_ALT COMMA  &hm LWIN DOT  &kp BACKSPACE  &none
   &none  &none  &none  &none  &moMHEN 3 0  &mt LCTRL SPACE  &none  &none  &moHENK 0 0  &none  &none  &none  &none  &none
@@ -519,6 +519,22 @@
             #binding-cells = <0>;
             mods = <(MOD_LSFT|MOD_LCTL)>;
             keep-mods = <(MOD_LCTL|MOD_LSFT)>;
+        };
+
+        // Q: タップで Q／長押しで F20（2026-11-30 田上さんの指示「Q の Ctrl は消していい」「Q の長押しで Win+H」）。
+        // F20 はどの OS でも何もしないキー。Windows では torabo-tsuki.ahk が F20 の押下・離しを音声入力の開始・終了にする
+        // （第4ボタンと同じ VoiceDown/VoiceUp。Win+H の往復は AHK 側）。OS ごとの切り替えをファームに持たせないための形。
+        // ⚠️ retro-tap は付けない: 付けると長押しして何も押さずに離したとき Q が出る
+        hq: hold_tap_q {
+            compatible = "zmk,behavior-hold-tap";
+            label = "HQ";
+            bindings = <&kp>, <&kp>;
+
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <200>;
+            flavor = "tap-preferred";
+            require-prior-idle-ms = <100>;
         };
 
         hm: homerow_mod {
