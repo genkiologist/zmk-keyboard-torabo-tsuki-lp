@@ -127,7 +127,7 @@
 
         Default {
             bindings = <
-  &hm LCTRL Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &hm LCTRL P
+  &ptt_ht 0 Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &ptt_ht 0 P
   &mt_exit_AML_on_tap LSHIFT A  &kp S  &kp D  &kp F  &kp G      &kp H  &kp J  &kp K  &kp L  &mt_exit_AML_on_tap LEFT_SHIFT ENTER
   &kp Z  &hm LWIN X  &hm LALT C  &kp V  &kp B      &kp N  &kp M  &hm LEFT_ALT COMMA  &hm LWIN DOT  &kp BACKSPACE
   &none  &none  &none  &moMHEN 3 0  &mt LCTRL SPACE      &moHENK 0 0  &none  &none  &none  &none
@@ -513,6 +513,23 @@
             #binding-cells = <0>;
             mods = <(MOD_LSFT|MOD_LCTL)>;
             keep-mods = <(MOD_LCTL|MOD_LSFT)>;
+        };
+
+        // 2026-12-07 田上さん: Default の Q と P は、長押しで Win+H（押した時と離した時に1回ずつ＝PTT）。
+        // 元の長押し Ctrl は無くしてよいとの指示。hold 側は &ptt_win マクロ（pause_for_release で
+        // 離すまで待つ）。第1引数はマクロが使わないので 0 を渡す。
+        // retro-tap は付けない（付けると、他のキーを押さずに離したとき Q/P が出てしまう）。
+        // タイミングは &hm と同じ（280ms・require-prior-idle 100ms）なので、打鍵の流れでは誤爆しない。
+        ptt_ht: ptt_hold_tap {
+            compatible = "zmk,behavior-hold-tap";
+            label = "PTT_HT";
+            bindings = <&ptt_win>, <&kp>;
+
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <200>;
+            flavor = "tap-preferred";
+            require-prior-idle-ms = <100>;
         };
 
         hm: homerow_mod {
