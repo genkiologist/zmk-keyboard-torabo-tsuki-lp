@@ -7,14 +7,7 @@
     input-processors = <&zip_xy_transform (INPUT_TRANSFORM_X_INVERT | INPUT_TRANSFORM_Y_INVERT)>;
 };
 
-&size_s_transform {
-    col-offset = <7>;
-};
-
-&size_m_transform {
-    col-offset = <7>;
-};
-
-&size_l_transform {
-    col-offset = <7>;
+// 右手も同じ基板を同じ向きで使う（鏡像ではない）ので、列は昇順のまま 5 ずらす
+&xs_transform {
+    col-offset = <5>;
 };

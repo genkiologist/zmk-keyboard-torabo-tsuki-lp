@@ -3,25 +3,27 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/pointing.h>
 
-// torabo_tsuki_lp master(66キー/Lレイアウト)の物理マトリクスに、4x5keys2のキーマップを移植したもの。
-// 4x5keys2で実キーが存在した位置だけ機能を割り当て、その他はmaster上に存在しても&noneにしている。
-// 4x5keys2位置 -> master位置の対応:
-//   row0 (Q-P):        0-9   -> 13,14,15,16,17,18,19,20,21,22
-//   row1 (A-L,+1):      10-19 -> 25,26,27,28,29,32,33,34,35,36
-//   row2 (Z-.,+1):      20-29 -> 39,40,41,42,43,46,47,48,49,50
-//   row3 (V,B,Nの下):   33,34,35 -> 56,57,60
-// master物理レイアウト(size_l)は 5行 x 12/14列 = 66キー。詳細はtorabo_tsuki_lp.dtsiのsize_l_transform参照。
+// 自作基板 torabo-tsuki-lp-OM-Arranged（4行×5列×左右＝40キー、BMP Boost）用。
+// キーマップ・レイヤー・コンボ・マクロは torabo-tsuki-lp-master3（6f0aed4、66キー/Lレイアウト）から
+// 中身を変えずに位置だけ移した。master3 で &none だった位置は、この基板でも &none（Default）/&trans のまま。
+// 40キーの番号（左手5列＋右手5列、各行10キー）:
+//    0  1  2  3  4 |  5  6  7  8  9      Q W E R T | Y U I O P
+//   10 11 12 13 14 | 15 16 17 18 19      A S D F G | H J K L Enter
+//   20 21 22 23 24 | 25 26 27 28 29      Z X C V B | N M , . BS
+//   30 31 32 33 34 | 35 36 37 38 39      - - - 無変 Space | 変換 - - - -
+// master3 位置 -> この基板の位置:
+//   13-22 -> 0-9 / 25-29,32-36 -> 10-19 / 39-43,46-50 -> 20-29 / 53-57,60-64 -> 30-39
 
 &mkp_input_listener { input-processors = <&zip_temp_layer 1 100000>; };
 
 &zip_temp_layer {
     excluded-positions = <
-        33 // J:Lbutton
-        34 // K:Mbutton - Scroll Layer
-        35 // L:Rbutton
-        36 // Enter-shift
-        25 // A-Shift
-        57 // Space-Lctrl
+        16 // J:Lbutton
+        17 // K:Mbutton - Scroll Layer
+        18 // L:Rbutton
+        19 // Enter-shift
+        10 // A-Shift
+        34 // Space-Lctrl
     >;
 
     require-prior-idle-ms = <200>;
@@ -77,25 +79,25 @@
 
         pgup {
             bindings = <&kp PG_UP>;
-            key-positions = <20 39 60>;
+            key-positions = <7 20 35>;
         };
 
         pgdn {
             bindings = <&kp PAGE_DOWN>;
-            key-positions = <39 60 34>;
+            key-positions = <20 35 17>;
         };
 
         home {
             bindings = <&kp HOME>;
-            key-positions = <39 60 33>;
+            key-positions = <20 35 16>;
         };
 
         end {
             bindings = <&kp END>;
-            key-positions = <39 60 35>;
+            key-positions = <20 35 18>;
         };
 
-        // 右手だけでBTプロファイルを選ぶ入口。U I O (index 19 20 21)の同時押しでBtSelect(layer 6)を
+        // 右手だけでBTプロファイルを選ぶ入口。U I O (index 6 7 8)の同時押しでBtSelect(layer 6)を
         // stickyで1回だけ有効にし、続けて右手の1キーを「単押し」して接続/切断/消去を選ぶ。
         // 既存の2+3(両親指)経由のShortCutはそのまま残る。
         // 右手がcentralなので、左手が電池切れ・電源オフでもこの経路だけは生きている。
@@ -113,7 +115,7 @@
         // ⚠️ require-prior-idle-msは誤爆防止。外すと打鍵の流れの中で画面が別の機械へ飛ぶ
         bt_select {
             bindings = <&sl 6>;
-            key-positions = <19 20 21>;
+            key-positions = <6 7 8>;
             timeout-ms = <50>;
             require-prior-idle-ms = <200>;
             layers = <0 1 7>;
@@ -125,11 +127,10 @@
 
         Default {
             bindings = <
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &hm LCTRL Q  &kp W  &kp E  &kp R  &kp T  &kp Y  &kp U  &kp I  &kp O  &hm LCTRL P  &none
-  &none  &mt_exit_AML_on_tap LSHIFT A  &kp S  &kp D  &kp F  &kp G  &none  &none  &kp H  &kp J  &kp K  &kp L  &mt_exit_AML_on_tap LEFT_SHIFT ENTER  &none
-  &none  &kp Z  &hm LWIN X  &hm LALT C  &kp V  &kp B  &none  &none  &kp N  &kp M  &hm LEFT_ALT COMMA  &hm LWIN DOT  &kp BACKSPACE  &none
-  &none  &none  &none  &none  &moMHEN 3 0  &mt LCTRL SPACE  &none  &none  &moHENK 0 0  &none  &none  &none  &none  &none
+  &hm LCTRL Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &hm LCTRL P
+  &mt_exit_AML_on_tap LSHIFT A  &kp S  &kp D  &kp F  &kp G      &kp H  &kp J  &kp K  &kp L  &mt_exit_AML_on_tap LEFT_SHIFT ENTER
+  &kp Z  &hm LWIN X  &hm LALT C  &kp V  &kp B      &kp N  &kp M  &hm LEFT_ALT COMMA  &hm LWIN DOT  &kp BACKSPACE
+  &none  &none  &none  &moMHEN 3 0  &mt LCTRL SPACE      &moHENK 0 0  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -140,11 +141,10 @@
 
         Mouse {
             bindings = <
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &trans  &none  &none  &none  &none  &none  &none  &none  &mkp MB1  &lm 3 MB3  &RightClick  &trans  &none
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &none  &none  &none  &trans  &trans  &none  &none  &trans  &none  &none  &none  &none  &none
+  &none  &none  &none  &none  &none      &none  &none  &none  &none  &none
+  &trans  &none  &none  &none  &none      &none  &mkp MB1  &lm 3 MB3  &RightClick  &trans
+  &none  &none  &none  &none  &none      &none  &none  &none  &none  &none
+  &none  &none  &none  &trans  &trans      &trans  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -155,11 +155,10 @@
 
         Num {
             bindings = <
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &hm LCTRL NUMBER_1  &kp N2  &kp N3  &kp N4  &kp N5  &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp UP  &kp BACKSLASH  &hm LCTRL INTERNATIONAL_3  &none
-  &none  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us  &none  &none  &kp LA(LEFT)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LA(RIGHT)  &none
-  &none  &kp SLASH  &hm LEFT_WIN SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL  &none  &none  &ptt_apple  &alttab  &Malt LEFT_ALT 0  &Mwin LWIN 0  &kp DELETE  &none
-  &none  &none  &none  &none  &lt 3 LC(F23)  &mt LCTRL TAB  &none  &none  &trans  &none  &none  &none  &none  &none
+  &hm LCTRL NUMBER_1  &kp N2  &kp N3  &kp N4  &kp N5      &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp UP  &kp BACKSLASH  &hm LCTRL INTERNATIONAL_3
+  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LA(LEFT)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LA(RIGHT)
+  &kp SLASH  &hm LEFT_WIN SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &ptt_apple  &alttab  &Malt LEFT_ALT 0  &Mwin LWIN 0  &kp DELETE
+  &none  &none  &none  &lt 3 LC(F23)  &mt LCTRL TAB      &trans  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -170,11 +169,10 @@
 
         Func {
             bindings = <
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &hm LCTRL F6  &kp F7  &kp F8  &kp F9  &kp F10  &kp N7  &kp N8  &kp N9  &kp MINUS  &hm LCTRL EQUAL  &none
-  &none  &hm LSHIFT ESCAPE  &kp F2  &kp F3  &kp F4  &kp F5  &none  &none  &kp N4  &kp N5  &kp N6  &kp SEMI  &hm LSHIFT SINGLE_QUOTE  &none
-  &none  &kp F11  &mt LWIN F12  &mt LALT PRINTSCREEN  &kp INS  &kp F1  &none  &none  &kp N1  &kp N2  &hm LALT NUMBER_3  &hm LWIN K_APPLICATION  &kp FSLH  &none
-  &none  &none  &none  &none  &trans  &hm LCTRL PAUSE_BREAK  &none  &none  &lt 2 N0  &none  &none  &none  &none  &none
+  &hm LCTRL F6  &kp F7  &kp F8  &kp F9  &kp F10      &kp N7  &kp N8  &kp N9  &kp MINUS  &hm LCTRL EQUAL
+  &hm LSHIFT ESCAPE  &kp F2  &kp F3  &kp F4  &kp F5      &kp N4  &kp N5  &kp N6  &kp SEMI  &hm LSHIFT SINGLE_QUOTE
+  &kp F11  &mt LWIN F12  &mt LALT PRINTSCREEN  &kp INS  &kp F1      &kp N1  &kp N2  &hm LALT NUMBER_3  &hm LWIN K_APPLICATION  &kp FSLH
+  &none  &none  &none  &trans  &hm LCTRL PAUSE_BREAK      &lt 2 N0  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -183,27 +181,25 @@
             >;
         };
 
-        // Windowsモード時にNumレイヤーのPTTキー(index 46)だけを&ptt_winへ差し替える専用レイヤー。
-        // ShortCutより前(低いindex)に置くこと。後ろに置くとNum+Funcの&bootloader(ShortCutのindex 46)が
+        // Windowsモード時にNumレイヤーのPTTキー(index 25 = N)だけを&ptt_winへ差し替える専用レイヤー。
+        // ShortCutより前(低いindex)に置くこと。後ろに置くとNum+Funcの&bootloader(ShortCutのindex 25)が
         // このレイヤーに勝たれてしまい、キーマップからブートローダに入れなくなる
         PttWin {
             display-name = "PttWin";
             bindings = <
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &ptt_win  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &ptt_win  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
             >;
         };
 
         ShortCut {
             bindings = <
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &kp LA(LC(LG(Q)))  &kp LA(LG(LC(W)))  &kp LA(LG(LC(E)))  &kp LA(LG(LC(R)))  &kp LA(LG(LC(T)))  &kp LA(LG(LC(Y)))  &kp LA(LG(LC(U)))  &kp PG_UP  &kp LA(LG(LC(O)))  &kp LA(LG(LC(P)))  &none
-  &none  &kp LA(LG(LC(A)))  &kp LA(LG(LC(S)))  &kp LA(LG(LC(D)))  &kp LA(LG(LC(F)))  &kp LA(LG(LC(G)))  &none  &none  &kp LA(LG(LC(H)))  &kp HOME  &kp PG_DN  &kp END  &kp ENTER  &none
-  &none  &kp LA(LG(LC(Z)))  &kp LA(LG(LC(X)))  &kp LA(LG(LC(C)))  &kp LA(LG(LC(V)))  &kp LA(LG(LC(B)))  &none  &none  &kp LA(LG(LC(N)))  &kp LA(LG(LC(M)))  &kp LA(LG(LC(COMMA)))  &kp LA(LG(LC(DOT)))  &kp BSPC  &none
-  &none  &none  &none  &none  &trans  &trans  &none  &none  &trans  &none  &none  &none  &none  &none
+  &kp LA(LC(LG(Q)))  &kp LA(LG(LC(W)))  &kp LA(LG(LC(E)))  &kp LA(LG(LC(R)))  &kp LA(LG(LC(T)))      &kp LA(LG(LC(Y)))  &kp LA(LG(LC(U)))  &kp PG_UP  &kp LA(LG(LC(O)))  &kp LA(LG(LC(P)))
+  &kp LA(LG(LC(A)))  &kp LA(LG(LC(S)))  &kp LA(LG(LC(D)))  &kp LA(LG(LC(F)))  &kp LA(LG(LC(G)))      &kp LA(LG(LC(H)))  &kp HOME  &kp PG_DN  &kp END  &kp ENTER
+  &kp LA(LG(LC(Z)))  &kp LA(LG(LC(X)))  &kp LA(LG(LC(C)))  &kp LA(LG(LC(V)))  &kp LA(LG(LC(B)))      &kp LA(LG(LC(N)))  &kp LA(LG(LC(M)))  &kp LA(LG(LC(COMMA)))  &kp LA(LG(LC(DOT)))  &kp BSPC
+  &none  &none  &none  &trans  &trans      &trans  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -226,24 +222,22 @@
         BtSelect {
             display-name = "BtSelect";
             bindings = <
-  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none  &none
-  &none  &trans  &trans  &trans  &trans  &trans  &bt BT_DISC 0  &bt BT_DISC 1  &bt BT_DISC 2  &bt BT_DISC 3  &bt BT_DISC 4  &none
-  &none  &trans  &trans  &trans  &trans  &trans  &none  &none  &bt_win  &bt_mac  &bt_iph  &bt_iphw  &bt_ipad  &none
-  &none  &trans  &trans  &trans  &trans  &trans  &none  &none  &none  &bt BT_PRV  &bt BT_NXT  &bt BT_CLR  &bt BT_CLR_ALL  &none
-  &none  &none  &none  &none  &trans  &trans  &none  &none  &trans  &none  &none  &none  &none  &none
+  &trans  &trans  &trans  &trans  &trans      &bt BT_DISC 0  &bt BT_DISC 1  &bt BT_DISC 2  &bt BT_DISC 3  &bt BT_DISC 4
+  &trans  &trans  &trans  &trans  &trans      &bt_win  &bt_mac  &bt_iph  &bt_iphw  &bt_ipad
+  &trans  &trans  &trans  &trans  &trans      &none  &bt BT_PRV  &bt BT_NXT  &bt BT_CLR  &bt BT_CLR_ALL
+  &none  &none  &none  &trans  &trans      &trans  &none  &none  &none  &none
             >;
         };
 
         // OSモード(Windowsかどうか)を保持するだけのフラグ専用レイヤー。BTプロファイル選択マクロがon/offする。
-        // 全66エントリが&transなのでキー解決には一切影響しない
+        // 全40エントリが&transなのでキー解決には一切影響しない
         OsWin {
             display-name = "OsWin";
             bindings = <
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
             >;
         };
     };

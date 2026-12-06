@@ -4,67 +4,45 @@
 
 / {
     chosen {
-        zmk,physical-layout = &physical_layout_l;
+        zmk,physical-layout = &physical_layout_xs;
         zmk,kscan = &kscan0;
         zmk,battery = &non_lipo_battery;
     };
 
-    size_s_transform: keymap_transform_0 {
+    // 自作基板 torabo-tsuki-lp-OM-Arranged（4行×5列×左右、左右とも同じ基板を同じ面を上にして使う）。
+    // 右手は鏡像ではないので、左右とも COL0 が左端・COL4 が右端（昇順）。右手は col-offset 5。
+    xs_transform: keymap_transform_0 {
         compatible = "zmk,matrix-transform";
-        columns = <14>;
+        columns = <10>;
         rows = <4>;
         map = <
-            RC(1,1) RC(1,2) RC(1,3) RC(1,4) RC(1,5)                  RC(1,12) RC(1,11) RC(1,10) RC(1,9) RC(1,8)
-            RC(2,1) RC(2,2) RC(2,3) RC(2,4) RC(2,5)                  RC(2,12) RC(2,11) RC(2,10) RC(2,9) RC(2,8)
-            RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5) RC(3,6) RC(3,13) RC(3,12) RC(3,11) RC(3,10) RC(3,9) RC(3,8)
-            RC(4,1) RC(4,2) RC(4,3) RC(4,4) RC(4,5) RC(4,6) RC(4,13) RC(4,12) RC(4,11) RC(4,10) RC(4,9) RC(4,8)
-        >;
-    };
-
-    size_m_transform: keymap_transform_1 {
-        compatible = "zmk,matrix-transform";
-        columns = <14>;
-        rows = <4>;
-        map = <
-            RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4) RC(1,5)                  RC(1,12) RC(1,11) RC(1,10) RC(1,9) RC(1,8) RC(1,7)
-            RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4) RC(2,5)                  RC(2,12) RC(2,11) RC(2,10) RC(2,9) RC(2,8) RC(2,7)
-            RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5) RC(3,6) RC(3,13) RC(3,12) RC(3,11) RC(3,10) RC(3,9) RC(3,8) RC(3,7)
-            RC(4,0) RC(4,1) RC(4,2) RC(4,3) RC(4,4) RC(4,5) RC(4,6) RC(4,13) RC(4,12) RC(4,11) RC(4,10) RC(4,9) RC(4,8) RC(4,7)
-        >;
-    };
-
-    size_l_transform: keymap_transform_2 {
-        compatible = "zmk,matrix-transform";
-        columns = <14>;
-        rows = <5>;
-        map = <
-            RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4) RC(0,5)                  RC(0,12) RC(0,11) RC(0,10) RC(0,9) RC(0,8) RC(0,7)
-            RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4) RC(1,5)                  RC(1,12) RC(1,11) RC(1,10) RC(1,9) RC(1,8) RC(1,7)
-            RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4) RC(2,5) RC(2,6) RC(2,13) RC(2,12) RC(2,11) RC(2,10) RC(2,9) RC(2,8) RC(2,7)
-            RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4) RC(3,5) RC(3,6) RC(3,13) RC(3,12) RC(3,11) RC(3,10) RC(3,9) RC(3,8) RC(3,7)
-            RC(4,0) RC(4,1) RC(4,2) RC(4,3) RC(4,4) RC(4,5) RC(4,6) RC(4,13) RC(4,12) RC(4,11) RC(4,10) RC(4,9) RC(4,8) RC(4,7)
+            RC(0,0) RC(0,1) RC(0,2) RC(0,3) RC(0,4)    RC(0,5) RC(0,6) RC(0,7) RC(0,8) RC(0,9)
+            RC(1,0) RC(1,1) RC(1,2) RC(1,3) RC(1,4)    RC(1,5) RC(1,6) RC(1,7) RC(1,8) RC(1,9)
+            RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4)    RC(2,5) RC(2,6) RC(2,7) RC(2,8) RC(2,9)
+            RC(3,0) RC(3,1) RC(3,2) RC(3,3) RC(3,4)    RC(3,5) RC(3,6) RC(3,7) RC(3,8) RC(3,9)
         >;
     };
 
     kscan0: kscan {
         compatible = "zmk,kscan-gpio-matrix";
 
+        // 回路図（torabo-tsuki-lp-OM-Arranged-main.kicad_sch）のネットから:
+        //   COL0〜4 = BMP 10/17/11/16/12番 = P0.22 / P1.14 / P0.23 / P1.15 / P1.00
+        //   ROW0〜3 = BMP 21/20/19/18番     = P0.05 / P0.00 / P0.30 / P0.03
+        //   ダイオードは ROW→アノード、カソード→スイッチ→COL なので既定の row2col
         col-gpios
             = <&gpio0 22 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-            <&gpio1 15   (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+            <&gpio1 14   (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
             <&gpio0 23   (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-            <&gpio0 10   (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-            <&gpio1 0    (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-            <&gpio0 9    (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
-            <&gpio1 3    (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
+            <&gpio1 15   (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>,
+            <&gpio1 0    (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>
             ;
 
         row-gpios
             = <&gpio0 5 (GPIO_ACTIVE_HIGH)>,
             <&gpio0 0  (GPIO_ACTIVE_HIGH)>,
             <&gpio0 30 (GPIO_ACTIVE_HIGH)>,
-            <&gpio0 3  (GPIO_ACTIVE_HIGH)>,
-            <&gpio1 14 (GPIO_ACTIVE_HIGH)>
+            <&gpio0 3  (GPIO_ACTIVE_HIGH)>
         ;
 
         wakeup-source;
@@ -140,23 +118,9 @@
 
 // trackball and trackpad are defined in the snippets
 
-&physical_layout_s {
+&physical_layout_xs {
     compatible = "zmk,physical-layout";
-    display-name = "S Layout";
+    display-name = "OM Arranged 4x5";
     kscan = <&kscan0>;
-    transform = <&size_s_transform>;
-};
-
-&physical_layout_m {
-    compatible = "zmk,physical-layout";
-    display-name = "M Layout";
-    kscan = <&kscan0>;
-    transform = <&size_m_transform>;
-};
-
-&physical_layout_l {
-    compatible = "zmk,physical-layout";
-    display-name = "L Layout";
-    kscan = <&kscan0>;
-    transform = <&size_l_transform>;
+    transform = <&xs_transform>;
 };
