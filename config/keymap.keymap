@@ -169,14 +169,14 @@
         };
 
         // Num は Mac（OsWin off、iPhone/iPad も）向け。Windows 用の差分は PttWin（Num+OsWin で自動的に重なる）に置く。
-        //   H      = 戻る    Mac Cmd+[      / Win Alt+←
-        //   Enter  = 進む    Mac Cmd+]      / Win Alt+→（長押し Shift は共通）
+        //   H      = 戻る    Mac Cmd+[（JIS。US キーコードでは RIGHT_BRACKET） / Win Alt+←
+        //   Enter  = 進む    Mac Cmd+]（JIS。US キーコードでは BACKSLASH） / Win Alt+→（長押し Shift は共通）
         //   、長押し = Mac Ctrl を押したまま → J/L(←→) で左右のデスクトップ切替 / Win は従来どおり Alt
         //   。長押し = Mac Ctrl+Option+Cmd を押したまま → 矢印でウインドウを上下左右に貼り付け（Hammerspoon 側で割当）/ Win は従来どおり Win
         Num {
             bindings = <
   &hm LCTRL NUMBER_1  &kp N2  &kp N3  &kp N4  &kp N5      &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp UP  &kp BACKSLASH  &hm LCTRL INTERNATIONAL_3
-  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LG(LEFT_BRACKET)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LG(RIGHT_BRACKET)
+  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LG(RIGHT_BRACKET)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LG(BACKSLASH)
   &kp SLASH  &hm LEFT_WIN SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &ptt_apple  &alttab  &kp LCTRL  &kp LC(LA(LGUI))  &kp DELETE
   &none  &none  &none  &lt 3 LC(F23)  &mt LCTRL TAB      &trans  &none  &none  &none  &none
             >;
