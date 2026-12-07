@@ -168,11 +168,16 @@
             >;
         };
 
+        // Num は Mac（OsWin off、iPhone/iPad も）向け。Windows 用の差分は PttWin（Num+OsWin で自動的に重なる）に置く。
+        //   H      = 戻る    Mac Cmd+[      / Win Alt+←
+        //   Enter  = 進む    Mac Cmd+]      / Win Alt+→（長押し Shift は共通）
+        //   、長押し = Mac Ctrl を押したまま → J/L(←→) で左右のデスクトップ切替 / Win は従来どおり Alt
+        //   。長押し = Mac Ctrl+Option+Cmd を押したまま → 矢印でウインドウを上下左右に貼り付け（Hammerspoon 側で割当）/ Win は従来どおり Win
         Num {
             bindings = <
   &hm LCTRL NUMBER_1  &kp N2  &kp N3  &kp N4  &kp N5      &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp UP  &kp BACKSLASH  &hm LCTRL INTERNATIONAL_3
-  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LA(LEFT)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LA(RIGHT)
-  &kp SLASH  &hm LEFT_WIN SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &ptt_apple  &alttab  &Malt LEFT_ALT 0  &Mwin LWIN 0  &kp DELETE
+  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LG(LEFT_BRACKET)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LG(RIGHT_BRACKET)
+  &kp SLASH  &hm LEFT_WIN SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &ptt_apple  &alttab  &kp LCTRL  &kp LC(LA(LGUI))  &kp DELETE
   &none  &none  &none  &lt 3 LC(F23)  &mt LCTRL TAB      &trans  &none  &none  &none  &none
             >;
 
@@ -199,12 +204,13 @@
         // Windowsモード時にNumレイヤーのPTTキー(index 25 = N)だけを&ptt_winへ差し替える専用レイヤー。
         // ShortCutより前(低いindex)に置くこと。後ろに置くとNum+Funcの&bootloader(ShortCutのindex 25)が
         // このレイヤーに勝たれてしまい、キーマップからブートローダに入れなくなる
+        // Num + OsWin（Windows）のときだけ重なる。Mac と違う位置だけ Windows 用の割り当てを置く。
         PttWin {
             display-name = "PttWin";
             bindings = <
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans      &ptt_win  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &kp LA(LEFT)  &trans  &trans  &trans  &hm LEFT_SHIFT LA(RIGHT)
+  &trans  &trans  &trans  &trans  &trans      &ptt_win  &trans  &Malt LEFT_ALT 0  &Mwin LWIN 0  &trans
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
             >;
         };
