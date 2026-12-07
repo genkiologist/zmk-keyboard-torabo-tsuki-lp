@@ -40,14 +40,29 @@
             &zip_xy_to_scroll_mapper
             &zip_scroll_snap // 斜めのスクロールを縦横軸にスナップさせる
             // &scroll_inertia // 慣性スクロール(iOS風の減速スクロール) - 無効化中
-            // 2026-11-25: Windows の AutoHotkey（torabo-tsuki.ahk）の右ドラッグスクロールに合わせて 1/8 → 16/15。
-            //   ahk: カーソル 15px で1目盛り（WHEEL_DELTA 120）。
-            //   ZMK v0.3 + SMOOTH_SCROLLING: Windows は解像度倍率を16にするので、ホイール1単位 = 1/16目盛り。
-            //   ボール1カウント = カーソル1px（Windows のポインター速度 10/20・「精度を高める」オフの場合）とすると
-            //   15カウントで16単位 = 16/15。旧 1/8 は128カウントで1目盛り（ahk の約8.5倍遅い）。
-            //   ⚠️ macOS は解像度倍率を使わない想定のため、Mac では1単位が1目盛り扱いになり速くなる（未検証）。
-            &zip_scroll_scaler 16 15 // n/m 倍。戻すときは 1 8
+            // 2026-12-07: スクロール速度を OS 別にする（Mac が 16/15 だと速すぎたため）。
+            //   ここでは Mac 基準の 1/8（11/25 より前と同じ）にして、Windows（OsWin=7）だけ下の scroller_win で 128/15 倍を足す。
+            //   1/8 × 128/15 = 16/15 → Windows は 15 カウントで1目盛り（ahk の右ドラッグ 15px と同じ）。
+            //   理由: ZMK v0.3 + SMOOTH_SCROLLING で Windows は解像度倍率16（1単位=1/16目盛り）、
+            //   macOS は倍率を使わず1単位を1行として扱う（推定。16/15 で約8.5倍速くなった実機の症状と一致）。
+            &zip_scroll_scaler 1 8
         >;
+        process-next; // Windows なら scroller_win へ続ける
+    };
+
+    // OsWin(7) は bt_win で on、bt_mac で off になるフラグ専用レイヤー。
+    // zip_scroll_scaler は WHEEL/HWHEEL だけを触るので、Func 以外（カーソル移動）では何もしない。
+    scroller_win {
+        layers = <7>;
+        input-processors = <&zip_scroll_scaler 128 15>;
+        process-next; // カーソル移動のときは下の base（反転・Mouse レイヤー）まで通す
+    };
+
+    // Func(3) のスクロールはここで止め、base の処理（XY反転・Mouse レイヤーの一時有効化）を通さない。
+    // 11/25 までの scroller（process-next なし）と同じ挙動を保つための終端。
+    scroller_end {
+        layers = <3>;
+        input-processors = <&zip_scroll_scaler 1 1>;
     };
 };
 
@@ -392,33 +407,20 @@
         };
 
         // BTプロファイル選択と同時にOSモード(layer 7 = OsWin)を切り替える。
-        //
-        // 2026-08-25: モニタ切替(DDC)も同じキーに統合した。F13 は「今使っている機械から
-        // 相手へ画面を渡す」キーで、受け手は Mac / VAIO の両方に置いてある:
-        //   Mac  = ~/.hammerspoon/init.lua の F13 → mac/switch.sh to-vaio
-        //   VAIO = win/switch.ahk の F13 → SwitchToMac()
-        // どちらも「相手へ渡す」なので、同じ F13 で向きが自動的に決まる。
-        //
-        // ⚠️ F13 は必ず &bt BT_SEL より前に送る。後にすると切替先の機械に届いてしまう。
-        // ⚠️ wait-ms は BLE で F13 が届き切るまでの余裕。200 は暫定値で未実測。
-        //    渡した先で画面が動かないなら、まずここを増やす。
-        // ⚠️ 「今いる側」のキーを押すと画面だけ相手に飛ぶ(例: Mac にいるのに bt_mac)。
-        //    復帰は「相手のキー → 相手側で自分のキー」の2手。
-        // ⚠️ VAIO 側は switch.ahk が起動していないと F13 は無視される(害はない)。
-        // → 外部脳 3_projects/monitor-switch/0_README.md
+        //   BT0 = Windows（OsWin on）、BT1 = Mac（OsWin off）、BT2〜4 = iPhone/iPad（OsWin off）。
+        // 2026-12-07: モニタ切替（F13 を先に送る）を外した。田上さんの指示。
+        //   Mac の Hammerspoon / VAIO の switch.ahk に残っている F13 の受け手は、F13 が来なくなるだけで害はない。
         bt_win: bt_win {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <200>;
-            bindings = <&kp F13>, <&bt BT_SEL 0>, <&tog_on 7>;
+            bindings = <&bt BT_SEL 0>, <&tog_on 7>;
             label = "BT_WIN";
         };
 
         bt_mac: bt_mac {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            wait-ms = <200>;
-            bindings = <&kp F13>, <&bt BT_SEL 1>, <&tog_off 7>;
+            bindings = <&bt BT_SEL 1>, <&tog_off 7>;
             label = "BT_MAC";
         };
 
