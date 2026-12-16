@@ -149,7 +149,7 @@
 
         Default {
             bindings = <
-  &ptt_ht_mac 0 Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &ptt_ht_mac 0 P
+  &ptt_ht F20 Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &ptt_ht F20 P
   &mt_exit_AML_on_tap LSHIFT A  &kp S  &kp D  &kp F  &kp G      &kp H  &kp J  &kp K  &kp L  &mt_exit_AML_on_tap LEFT_SHIFT ENTER
   &kp Z  &hm LCTRL X  &hm LALT C  &kp V  &kp B      &kp N  &kp M  &hm LEFT_ALT COMMA  &hm LCTRL DOT  &kp BACKSPACE
   &none  &none  &none  &moMHEN 4 0  &mt LGUI SPACE      &moHENK 0 0  &none  &none  &none  &none
@@ -165,7 +165,7 @@
         DefaultWin {
             display-name = "DefaultWin";
             bindings = <
-  &ptt_ht 0 Q  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &ptt_ht 0 P
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
   &trans  &hm LWIN X  &trans  &trans  &trans      &trans  &trans  &trans  &hm LWIN DOT  &trans
   &trans  &trans  &trans  &trans  &mt LCTRL SPACE      &trans  &trans  &trans  &trans  &trans
@@ -196,7 +196,7 @@
             bindings = <
   &hm LGUI NUMBER_1  &kp N2  &kp N3  &kp N4  &kp N5      &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp UP  &kp BACKSLASH  &hm LGUI INTERNATIONAL_3
   &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LG(RIGHT_BRACKET)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LG(BACKSLASH)
-  &kp SLASH  &hm LCTRL SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &ptt_apple  &cmdtab  &nav_ht LGUI 0  &snap_mac_on  &kp DELETE
+  &kp SLASH  &hm LCTRL SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &kp F20  &cmdtab  &nav_ht LGUI 0  &snap_mac_on  &kp DELETE
   &none  &none  &none  &lt 4 LG(F23)  &mt LGUI TAB      &trans  &none  &none  &none  &none
             >;
 
@@ -220,7 +220,7 @@
             >;
         };
 
-        // Windowsモード時にNumレイヤーのPTTキー(index 25 = N)だけを&ptt_winへ差し替える専用レイヤー。
+        // Windowsモード時にNumレイヤーのうち Mac と違うキーだけを差し替える専用レイヤー（N の音声入力は全OS共通で F20）。
         // ShortCutより前(低いindex)に置くこと。後ろに置くとNum+Funcの&bootloader(ShortCutのindex 25)が
         // このレイヤーに勝たれてしまい、キーマップからブートローダに入れなくなる
         // Num + OsWin（Windows）のときだけ重なる。Mac と違う位置だけ Windows 用の割り当てを置く。
@@ -229,7 +229,7 @@
             bindings = <
   &hm LCTRL NUMBER_1  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &hm LCTRL INTERNATIONAL_3
   &trans  &trans  &trans  &trans  &trans      &kp LA(LEFT)  &trans  &trans  &trans  &hm LEFT_SHIFT LA(RIGHT)
-  &trans  &hm LEFT_WIN SINGLE_QUOTE  &trans  &trans  &trans      &ptt_win  &alttab  &Malt LEFT_ALT 0  &Mwin LWIN 0  &trans
+  &trans  &hm LEFT_WIN SINGLE_QUOTE  &trans  &trans  &trans      &trans  &alttab  &Malt LEFT_ALT 0  &Mwin LWIN 0  &trans
   &trans  &trans  &trans  &lt 4 LC(F23)  &mt LCTRL TAB      &trans  &trans  &trans  &trans  &trans
             >;
         };
@@ -494,23 +494,6 @@
             label = "MHEN";
         };
 
-        // PTT(押している間だけ音声入力)。&macro_pause_for_releaseより前が押下時、後が離し時に走る。
-        // マクロの既定モードはtapなので<&kp LCTRL &kp LCTRL>はControlを2回叩く(Appleの音声入力ショートカット)
-        ptt_apple: ptt_apple {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            // 40msでは macOS が「Control 2回」と認識しなかった（2026-08-12 実機。
-            // OS 側は Control 2回に設定済みであることを defaults で確認済み）。
-            // 80msだと外したときにもう一往復になるので、まず余裕のある100msへ振る
-            wait-ms = <100>;
-            tap-ms = <100>;
-            bindings =
-                <&kp LCTRL &kp LCTRL>,
-                <&macro_pause_for_release>,
-                <&kp LCTRL &kp LCTRL>;
-
-            label = "PTT_APPLE";
-        };
 
         nav_mac_on: nav_mac_on {
             compatible = "zmk,behavior-macro";
@@ -566,19 +549,6 @@
             label = "GLOBE_CTRL";
         };
 
-        // Windowsの音声入力はWin+Hのトグル
-        ptt_win: ptt_win {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            wait-ms = <40>;
-            tap-ms = <40>;
-            bindings =
-                <&kp LG(H)>,
-                <&macro_pause_for_release>,
-                <&kp LG(H)>;
-
-            label = "PTT_WIN";
-        };
 
         // BTプロファイル選択と同時にOSモード(layer 7 = OsWin)を切り替える。
         //   BT0 = Windows（OsWin on）、BT1 = Mac（OsWin off）、BT2〜4 = iPhone/iPad（OsWin off）。
@@ -697,27 +667,13 @@
             keep-mods = <(MOD_LCTL|MOD_LSFT|MOD_LGUI)>;
         };
 
-        // 2026-12-07 田上さん: Default の Q と P は、長押しで Win+H（押した時と離した時に1回ずつ＝PTT）。
-        // 元の長押し Ctrl は無くしてよいとの指示。hold 側は &ptt_win マクロ（pause_for_release で
-        // 離すまで待つ）。第1引数はマクロが使わないので 0 を渡す。
+        // Q・P の長押し = 音声入力（押している間ずっと F20。2026-12-16 田上さん）。Control 2回・Win+H は送らない。
         // retro-tap は付けない（付けると、他のキーを押さずに離したとき Q/P が出てしまう）。
         // タイミングは &hm と同じ（280ms・require-prior-idle 100ms）なので、打鍵の流れでは誤爆しない。
         ptt_ht: ptt_hold_tap {
             compatible = "zmk,behavior-hold-tap";
             label = "PTT_HT";
-            bindings = <&ptt_win>, <&kp>;
-
-            #binding-cells = <2>;
-            tapping-term-ms = <280>;
-            quick-tap-ms = <200>;
-            flavor = "tap-preferred";
-            require-prior-idle-ms = <100>;
-        };
-
-        ptt_ht_mac: ptt_ht_mac {
-            compatible = "zmk,behavior-hold-tap";
-            label = "PTT_HT_MAC";
-            bindings = <&ptt_apple>, <&kp>;
+            bindings = <&kp>, <&kp>; // 長押し = 押している間ずっと F20。Mac は Hammerspoon、Windows は AHK が受けて音声入力にする。iPhone・iPad では音声入力なし
 
             #binding-cells = <2>;
             tapping-term-ms = <280>;
