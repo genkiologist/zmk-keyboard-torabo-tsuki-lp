@@ -416,6 +416,8 @@
                 <&tog_off 2>, // 元は&to 0。OsWinフラグを落とさないためlayer 1だけを無効化する
                 <&tog_off 8 &tog_off 9 &tog_off 10 &tog_off 11>, // 「、」「。」の一時モードを終える
                 <&tog_off 3>, // 保険。&mo 2のreleaseが効かなくてもNumが残らないようにする
+                <&macro_release>, // 取り残しを防ぐため、残りの修飾キーも左右すべて離す（待ち0なので遅れない）
+                <&kp LCTRL &kp LSHFT &kp RWIN &kp RALT &kp RCTRL &kp RSHFT>,
                 <&macro_press>;
 
             label = "A_HOLD_MO1_CLEANUP";
@@ -466,6 +468,8 @@
                 <&tog_off 2>, // 元は&to 0。OsWinフラグを落とさないためlayer 1だけを無効化する
                 <&tog_off 8 &tog_off 9 &tog_off 10 &tog_off 11>, // 「、」「。」の一時モードを終える
                 <&tog_off 3>, // 保険。&mo 2のreleaseが効かなくてもNumが残らないようにする
+                <&macro_release>, // 取り残しを防ぐため、残りの修飾キーも左右すべて離す（待ち0なので遅れない）
+                <&kp LCTRL &kp LSHFT &kp RWIN &kp RALT &kp RCTRL &kp RSHFT>,
                 <&macro_press>;
 
             label = "MO2_CLEAN_M";
