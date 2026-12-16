@@ -14,7 +14,7 @@
 // master3 位置 -> この基板の位置:
 //   13-22 -> 0-9 / 25-29,32-36 -> 10-19 / 39-43,46-50 -> 20-29 / 53-57,60-64 -> 30-39
 
-&mkp_input_listener { input-processors = <&zip_temp_layer 1 100000>; };
+&mkp_input_listener { input-processors = <&zip_temp_layer 2 100000>; };
 
 &zip_temp_layer {
     excluded-positions = <
@@ -32,11 +32,11 @@
 &pointing_listener {
     input-processors = <
         &zip_xy_transform (INPUT_TRANSFORM_X_INVERT |INPUT_TRANSFORM_Y_INVERT)
-        &zip_temp_layer 1 100000
+        &zip_temp_layer 2 100000
     >;
 
     scroller {
-        layers = <3>;
+        layers = <4>;
         input-processors = <
             &zip_xy_transform (INPUT_TRANSFORM_X_INVERT)
             &zip_xy_to_scroll_mapper
@@ -55,7 +55,7 @@
     // OsWin(7) は bt_win で on、bt_mac で off になるフラグ専用レイヤー。
     // zip_scroll_scaler は WHEEL/HWHEEL だけを触るので、Func 以外（カーソル移動）では何もしない。
     scroller_win {
-        layers = <7>;
+        layers = <8>;
         input-processors = <&zip_scroll_scaler 128 15>;
         process-next; // カーソル移動のときは下の base（反転・Mouse レイヤー）まで通す
     };
@@ -63,7 +63,7 @@
     // Func(3) のスクロールはここで止め、base の処理（XY反転・Mouse レイヤーの一時有効化）を通さない。
     // 11/25 までの scroller（process-next なし）と同じ挙動を保つための終端。
     scroller_end {
-        layers = <3>;
+        layers = <4>;
         input-processors = <&zip_scroll_scaler 1 1>;
     };
 };
@@ -129,23 +129,27 @@
         // 上段に残る指の下はBT_DISC(切断)で、こちらは繋ぎ直せば戻る。
         // ⚠️ require-prior-idle-msは誤爆防止。外すと打鍵の流れの中で画面が別の機械へ飛ぶ
         bt_select {
-            bindings = <&sl 6>;
+            bindings = <&sl 7>;
             key-positions = <6 7 8>;
             timeout-ms = <50>;
             require-prior-idle-ms = <200>;
-            layers = <0 1 7>;
+            layers = <0 2 8>;
         };
     };
 
+    // レイヤー番号: 0 Default / 1 DefaultWin / 2 Mouse / 3 Num / 4 Func / 5 PttWin / 6 ShortCut / 7 BtSelect / 8 OsWin
+    // 🔴 Mac は「修飾キー」設定で torabo-tsuki だけ Control と Command を入れ替えている（2026-12-16 確認）。
+    //   Mac で ⌘ を出したい所は LCTRL・LC()、⌃ を出したい所は LGUI・LG() と書く。
+    //   Space・Q・P の長押し LCTRL は、Mac では ⌘、Windows では Ctrl（Q・P は DefaultWin で音声入力）。
     keymap {
         compatible = "zmk,keymap";
 
         Default {
             bindings = <
-  &ptt_ht 0 Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &ptt_ht 0 P
+  &hm LCTRL Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &hm LCTRL P
   &mt_exit_AML_on_tap LSHIFT A  &kp S  &kp D  &kp F  &kp G      &kp H  &kp J  &kp K  &kp L  &mt_exit_AML_on_tap LEFT_SHIFT ENTER
   &kp Z  &hm LWIN X  &hm LALT C  &kp V  &kp B      &kp N  &kp M  &hm LEFT_ALT COMMA  &hm LWIN DOT  &kp BACKSPACE
-  &none  &none  &none  &moMHEN 3 0  &mt LCTRL SPACE      &moHENK 0 0  &none  &none  &none  &none
+  &none  &none  &none  &moMHEN 4 0  &mt LCTRL SPACE      &moHENK 0 0  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -154,10 +158,22 @@
             >;
         };
 
+        // Windows（OsWin）のときだけ Default の上に重なる。Mac と違う位置だけを置く。
+        // Num などより下に要るので、番号は必ず Default の直上（1）にする。
+        DefaultWin {
+            display-name = "DefaultWin";
+            bindings = <
+  &ptt_ht 0 Q  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &ptt_ht 0 P
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
         Mouse {
             bindings = <
   &none  &none  &none  &none  &none      &none  &none  &none  &none  &none
-  &trans  &none  &none  &none  &none      &none  &mkp MB1  &lm 3 MB3  &RightClick  &trans
+  &trans  &none  &none  &none  &none      &none  &mkp MB1  &lm 4 MB3  &RightClick  &trans
   &none  &none  &none  &none  &none      &none  &none  &none  &none  &none
   &none  &none  &none  &trans  &trans      &trans  &none  &none  &none  &none
             >;
@@ -176,9 +192,9 @@
         Num {
             bindings = <
   &hm LCTRL NUMBER_1  &kp N2  &kp N3  &kp N4  &kp N5      &kp LEFT_BRACKET  &kp RIGHT_BRACKET  &kp UP  &kp BACKSLASH  &hm LCTRL INTERNATIONAL_3
-  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LG(RIGHT_BRACKET)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LG(BACKSLASH)
-  &kp SLASH  &hm LEFT_WIN SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &ptt_apple  &alttab  &kp LCTRL  &kp LC(LA(LGUI))  &kp DELETE
-  &none  &none  &none  &lt 3 LC(F23)  &mt LCTRL TAB      &trans  &none  &none  &none  &none
+  &hm LSHIFT NUMBER_6  &kp N7  &kp N8  &kp N9  &zero_us      &kp LC(RIGHT_BRACKET)  &kp LEFT  &kp DOWN  &kp RIGHT  &hm LEFT_SHIFT LC(BACKSLASH)
+  &kp SLASH  &hm LEFT_WIN SINGLE_QUOTE  &hm LEFT_ALT MINUS  &kp SEMI  &kp EQUAL      &ptt_apple  &alttab  &kp LGUI  &kp LC(LA(LGUI))  &kp DELETE
+  &none  &none  &none  &lt 4 LC(F23)  &mt LCTRL TAB      &trans  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -192,7 +208,7 @@
   &hm LCTRL F6  &kp F7  &kp F8  &kp F9  &kp F10      &kp N7  &kp N8  &kp N9  &kp MINUS  &hm LCTRL EQUAL
   &hm LSHIFT ESCAPE  &kp F2  &kp F3  &kp F4  &kp F5      &kp N4  &kp N5  &kp N6  &kp SEMI  &hm LSHIFT SINGLE_QUOTE
   &kp F11  &mt LWIN F12  &mt LALT PRINTSCREEN  &kp INS  &kp F1      &kp N1  &kp N2  &hm LALT NUMBER_3  &hm LWIN K_APPLICATION  &kp FSLH
-  &none  &none  &none  &trans  &hm LCTRL PAUSE_BREAK      &lt 2 N0  &none  &none  &none  &none
+  &none  &none  &none  &trans  &hm LCTRL PAUSE_BREAK      &lt 3 N0  &none  &none  &none  &none
             >;
 
             sensor-bindings = <
@@ -237,7 +253,7 @@
         // BT関連を集約したレイヤー。combo bt_select から &sl 6 (sticky) で入り、次の1キーだけ効く。
         //   Y U I O P     = プロファイル0〜4の切断 (&bt BT_DISC)
         //   H J K L Enter = プロファイル0〜4への接続 (Win/Mac/iPhone/iPhone(W)/iPad)
-        //   M ,           = 前/次のプロファイル
+        //   M ,           = なし（前/次への移動は OsWin が追従しないので 2026-12-16 に外した）
         //   . BS          = このプロファイルを消去 / 全プロファイルを消去
         // 左手は&trans、右手の残りは&noneなので、選び損ねても何も起きない
         BtSelect {
@@ -245,7 +261,7 @@
             bindings = <
   &trans  &trans  &trans  &trans  &trans      &bt BT_DISC 0  &bt BT_DISC 1  &bt BT_DISC 2  &bt BT_DISC 3  &bt BT_DISC 4
   &trans  &trans  &trans  &trans  &trans      &bt_win  &bt_mac  &bt_iph  &bt_iphw  &bt_ipad
-  &trans  &trans  &trans  &trans  &trans      &none  &bt BT_PRV  &bt BT_NXT  &bt BT_CLR  &bt BT_CLR_ALL
+  &trans  &trans  &trans  &trans  &trans      &none  &none  &none  &bt BT_CLR  &bt BT_CLR_ALL
   &none  &none  &none  &trans  &trans      &trans  &none  &none  &none  &none
             >;
         };
@@ -267,13 +283,18 @@
         compatible = "zmk,conditional-layers";
 
         FunctionWin {
-            if-layers = <2 3>;
-            then-layer = <5>; // PttWinの挿入でShortCutが4->5にずれた
+            if-layers = <3 4>;
+            then-layer = <6>; // PttWinの挿入でShortCutが4->5にずれた
+        };
+
+        DefaultWinCond {
+            if-layers = <8>;   // OsWin
+            then-layer = <1>;  // DefaultWin
         };
 
         PttWinCond {
-            if-layers = <2 7>; // Num + OsWin
-            then-layer = <4>;  // PttWin
+            if-layers = <3 8>; // Num + OsWin
+            then-layer = <5>;  // PttWin
         };
     };
 
@@ -285,7 +306,7 @@
             #binding-cells = <1>;
             // &toはデフォルト以外の全レイヤーを無効化するため、OsWinフラグまで巻き添えで落ちる。
             // ここの目的はオートマウスレイヤー(layer 1)から抜けることなので&tog_off 1にする
-            bindings = <&macro_param_1to1 &kp MACRO_PLACEHOLDER &tog_off 1>;
+            bindings = <&macro_param_1to1 &kp MACRO_PLACEHOLDER &tog_off 2>;
             label = "KP_exit_AML";
         };
 
@@ -294,14 +315,14 @@
             #binding-cells = <0>;
             bindings =
                 <&macro_press>,
-                <&mo 2>,
+                <&mo 3>,
                 <&macro_pause_for_release>,
                 <&macro_release>,
-                <&mo 2>, // 押しっぱなしだった&mo 2を明示的に離す(元は&to 0が唯一の解除経路だった)
+                <&mo 3>, // 押しっぱなしだった&mo 2を明示的に離す(元は&to 0が唯一の解除経路だった)
                 <&kp LWIN &kp LALT>,
                 <&macro_tap>,
-                <&tog_off 1>, // 元は&to 0。OsWinフラグを落とさないためlayer 1だけを無効化する
-                <&tog_off 2>, // 保険。&mo 2のreleaseが効かなくてもNumが残らないようにする
+                <&tog_off 2>, // 元は&to 0。OsWinフラグを落とさないためlayer 1だけを無効化する
+                <&tog_off 3>, // 保険。&mo 2のreleaseが効かなくてもNumが残らないようにする
                 <&macro_press>;
 
             label = "A_HOLD_MO1_CLEANUP";
@@ -342,14 +363,14 @@
             #binding-cells = <0>;
             bindings =
                 <&macro_press>,
-                <&mo 2>,
+                <&mo 3>,
                 <&macro_pause_for_release>,
                 <&macro_release>,
-                <&mo 2>, // 押しっぱなしだった&mo 2を明示的に離す(元は&to 0が唯一の解除経路だった)
+                <&mo 3>, // 押しっぱなしだった&mo 2を明示的に離す(元は&to 0が唯一の解除経路だった)
                 <&kp LWIN &kp LALT>,
                 <&macro_tap>,
-                <&tog_off 1>, // 元は&to 0。OsWinフラグを落とさないためlayer 1だけを無効化する
-                <&tog_off 2>, // 保険。&mo 2のreleaseが効かなくてもNumが残らないようにする
+                <&tog_off 2>, // 元は&to 0。OsWinフラグを落とさないためlayer 1だけを無効化する
+                <&tog_off 3>, // 保険。&mo 2のreleaseが効かなくてもNumが残らないようにする
                 <&macro_press>;
 
             label = "MO2_CLEAN_M";
@@ -385,9 +406,10 @@
             wait-ms = <100>;
             tap-ms = <100>;
             bindings =
-                <&kp LCTRL &kp LCTRL>,
+                // Mac 側の入れ替えで LGUI が Control になる（音声入力のショートカットは Control 2回）
+                <&kp LGUI &kp LGUI>,
                 <&macro_pause_for_release>,
-                <&kp LCTRL &kp LCTRL>;
+                <&kp LGUI &kp LGUI>;
 
             label = "PTT_APPLE";
         };
@@ -413,35 +435,35 @@
         bt_win: bt_win {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&bt BT_SEL 0>, <&tog_on 7>;
+            bindings = <&bt BT_SEL 0>, <&tog_on 8>;
             label = "BT_WIN";
         };
 
         bt_mac: bt_mac {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&bt BT_SEL 1>, <&tog_off 7>;
+            bindings = <&bt BT_SEL 1>, <&tog_off 8>;
             label = "BT_MAC";
         };
 
         bt_iph: bt_iph {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&bt BT_SEL 2>, <&tog_off 7>;
+            bindings = <&bt BT_SEL 2>, <&tog_off 8>;
             label = "BT_IPH";
         };
 
         bt_iphw: bt_iphw {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&bt BT_SEL 3>, <&tog_off 7>;
+            bindings = <&bt BT_SEL 3>, <&tog_off 8>;
             label = "BT_IPHW";
         };
 
         bt_ipad: bt_ipad {
             compatible = "zmk,behavior-macro";
             #binding-cells = <0>;
-            bindings = <&bt BT_SEL 4>, <&tog_off 7>;
+            bindings = <&bt BT_SEL 4>, <&tog_off 8>;
             label = "BT_IPAD";
         };
     };
