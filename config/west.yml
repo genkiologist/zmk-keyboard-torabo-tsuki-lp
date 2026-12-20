@@ -8,6 +8,8 @@ manifest:
       url-base: https://github.com/kot149
     - name: mjmjm0101
       url-base: https://github.com/mjmjm0101
+    - name: genkiologist
+      url-base: https://github.com/genkiologist
   projects:
     - name: zmk
       remote: zmkfirmware
@@ -37,5 +39,9 @@ manifest:
     - name: zmk-input-processor-scroll-inertia
       remote: mjmjm0101
       revision: main
+    # iOS のアプリ（Keeb）へキーを直接渡す通り道（旧 src/app_link.c）
+    - name: zmk-app-link
+      remote: genkiologist
+      revision: 49732746528beb2ac5eb1b3cd90fe7c560dbfda7  # 公開した main（2026-12-21）に固定
   self:
     path: config
