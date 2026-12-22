@@ -348,12 +348,13 @@
             >;
         };
 
-        // iPhone・iPad に接続している間だけ on になるフラグ専用レイヤー（全部 &trans）。
+        // iPhone・iPad に接続している間だけ on になるフラグ専用レイヤー。
+        // H だけ ios_cmd_h（⌘ を押しているときだけ 地球儀+H＝ホームへ。それ以外は &trans で下のレイヤーへ素通り）。
         OsIos {
             display-name = "OsIos";
             bindings = <
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
-  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &ios_cmd_h  &trans  &trans  &trans  &trans
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
             >;
@@ -390,6 +391,15 @@
     };
 
     macros {
+        // iPhone の「ホームへ」は 地球儀+H（Apple の iPhone の案内。⌘H は iPad の操作）。2026-12-22 田上さん「⌘H も直して」
+        globe_h: globe_h {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <20>;
+            tap-ms = <30>;
+            bindings = <&macro_press &kp GLOBE>, <&macro_tap &kp H>, <&macro_release &kp GLOBE>;
+            label = "GLOBE_H";
+        };
         kp_exitAML: kp_exit_AML {
             compatible = "zmk,behavior-macro-one-param";
             wait-ms = <0>;
@@ -591,6 +601,13 @@
     };
 
     behaviors {
+        // OsIos の H: ⌘ を押していれば ⌘ を隠して 地球儀+H、押していなければ &trans（下のレイヤーの H・Num の割り当てをそのまま使う）
+        ios_cmd_h: ios_cmd_h {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&trans>, <&globe_h>;
+            mods = <(MOD_LGUI|MOD_RGUI)>;
+        };
         lm: lt_with_mouse {
             compatible = "zmk,behavior-hold-tap";
             label = "LAYER_TAP_MOUSE";
