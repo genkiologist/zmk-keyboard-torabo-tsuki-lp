@@ -139,6 +139,7 @@
 
     // レイヤー番号: 0 Default / 1 DefaultWin / 2 Mouse / 3 Num / 4 Func / 5 PttWin(Num の Windows 差分) / 6 NumIos / 7 FuncWin
     //   8 NavMac / 9 SnapMac / 10 NavIos / 11 SnapIos / 12 ShortCut / 13 BtSelect / 14 OsWin / 15 OsIos
+    //   16 NumOsIos / 17 FuncOsIos（2026-12-23。OsIos が上書きした無変換・変換の位置を Num・Func の間だけ戻す）
     // （ほかのコメントに残る古い番号は、この表に読み替える）
     // 🔴 2026-12-16 田上さん: Mac の「修飾キー」設定での Control⇔Command の入れ替えをやめる。
     //   Default / Num / Func は Mac・iPhone・iPad 用で、⌘ は LGUI、⌃ は LCTRL とそのまま書く。
@@ -356,7 +357,29 @@
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
   &trans  &trans  &trans  &trans  &trans      &ios_cmd_h  &trans  &trans  &trans  &trans
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &moMHENi 4 0  &trans      &moHENKi 0 0  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        // 16・17: OsIos が無変換・変換の位置を上書きするので、Num・Func を押している間だけ元の割り当てに戻す
+        //   （OsIos は番号が上なので Num・Func より勝つ。新しい番号は末尾に足し、既存の番号は動かさない）
+        NumOsIos {
+            display-name = "NumOsIos";
+            bindings = <
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &lt 4 LG(F23)  &trans      &trans  &trans  &trans  &trans  &trans
+            >;
+        };
+
+        FuncOsIos {
+            display-name = "FuncOsIos";
+            bindings = <
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &lt 3 N0  &trans  &trans  &trans  &trans
             >;
         };
     };
@@ -387,6 +410,16 @@
         FuncWinCond {
             if-layers = <4 14>; // Func + OsWin
             then-layer = <7>;   // FuncWin
+        };
+
+        NumOsIosCond {
+            if-layers = <3 15>; // Num + OsIos
+            then-layer = <16>;  // NumOsIos
+        };
+
+        FuncOsIosCond {
+            if-layers = <4 15>; // Func + OsIos
+            then-layer = <17>;  // FuncOsIos
         };
     };
 
@@ -751,6 +784,39 @@
             bindings = <&mo>, <&MHEN>;
 
             tapping-term-ms = <200>;
+        };
+
+        // iPhone・iPad（OsIos）用の無変換・変換。Apple の JIS キーボードと同じく 英数（LANG2）・かな（LANG1）だけを送る
+        //   （Mac・Windows 用の MHEN・HENK は、無変換/変換と F17/F18 も一緒に送る）。2026-12-23 田上さん「iOSでもMHENとHENKで全角半角が切り替えられるようにして」
+        MHEN_IOS: MHEN_IOS {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LANGUAGE_2>;
+            label = "MHEN_IOS";
+        };
+
+        HENK_IOS: HENK_IOS {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LANGUAGE_1>;
+            label = "HENK_IOS";
+        };
+
+        moMHENi: moMHENi {
+            compatible = "zmk,behavior-hold-tap";
+            label = "MOMHENI";
+            #binding-cells = <2>;
+            bindings = <&mo>, <&MHEN_IOS>;
+            tapping-term-ms = <200>;
+        };
+
+        moHENKi: moHENKi {
+            compatible = "zmk,behavior-hold-tap";
+            label = "MOHENKI";
+            bindings = <&mo2_clean>, <&HENK_IOS>;
+            #binding-cells = <2>;
+            tapping-term-ms = <200>;
+            flavor = "tap-preferred";   // moHENK と同じ
         };
 
         moHENK: moHENK {
