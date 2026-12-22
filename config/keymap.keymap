@@ -149,7 +149,7 @@
 
         Default {
             bindings = <
-  &ptt_ht F20 Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &ptt_ht F20 P
+  &ptt_ht F20 Q  &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I  &kp O  &ptt_ht RGUI P
   &mt_exit_AML_on_tap LSHIFT A  &kp S  &kp D  &kp F  &kp G      &kp H  &kp J  &kp K  &kp L  &mt_exit_AML_on_tap LEFT_SHIFT ENTER
   &kp Z  &hm LCTRL X  &hm LALT C  &kp V  &kp B      &kp N  &kp M  &hm LEFT_ALT COMMA  &hm LCTRL DOT  &kp BACKSPACE
   &none  &none  &none  &moMHEN 4 0  &mt LGUI SPACE      &moHENK 0 0  &none  &none  &none  &none
@@ -165,7 +165,7 @@
         DefaultWin {
             display-name = "DefaultWin";
             bindings = <
-  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
+  &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &ptt_ht RCTRL P
   &trans  &trans  &trans  &trans  &trans      &trans  &trans  &trans  &trans  &trans
   &trans  &hm LWIN X  &trans  &trans  &trans      &trans  &trans  &trans  &hm LWIN DOT  &trans
   &trans  &trans  &trans  &trans  &mt LCTRL SPACE      &trans  &trans  &trans  &trans  &trans
@@ -667,7 +667,9 @@
             keep-mods = <(MOD_LCTL|MOD_LSFT|MOD_LGUI)>;
         };
 
-        // Q・P の長押し = 音声入力（押している間ずっと F20。2026-12-16 田上さん）。Control 2回・Win+H は送らない。
+        // Q の長押し = 音声入力（押している間ずっと F20。2026-12-16 田上さん）。Control 2回・Win+H は送らない。
+        // P の長押し = Claude デスクトップの「どこでも音声入力」（Quick write）。押している間ずっと
+        //   Mac・iPhone・iPad は右 ⌘（RGUI）、Windows（DefaultWin）は右 Ctrl（2026-12-22 田上さん）。
         // retro-tap は付けない（付けると、他のキーを押さずに離したとき Q/P が出てしまう）。
         // タイミングは &hm と同じ（280ms・require-prior-idle 100ms）なので、打鍵の流れでは誤爆しない。
         ptt_ht: ptt_hold_tap {
